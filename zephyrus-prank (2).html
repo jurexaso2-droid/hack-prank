@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEPHYRUS // BREACH</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#020810 linear-gradient(#0af1 1px,transparent 1px) 0 0/100% 28px;color:#7ff6ff;font:14px/1.6 "Courier New",monospace;min-height:100vh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0005 2px 4px)}
+header{text-align:center;padding:20px 10px}
+h1{font-size:clamp(1.8rem,7vw,3.6rem);color:#ff2e63;letter-spacing:.12em;text-shadow:3px 0 #08f9ff,-3px 0 #b026ff;animation:g 2s infinite}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;max-width:1100px;margin:auto;padding:0 14px 30px}
+section{border:1px solid #08f9ff66;background:#031422dd;padding:14px;box-shadow:inset 0 0 25px #08f9ff22;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+h2{font-size:1rem;color:#fff;margin-bottom:8px}
+canvas{width:100%;display:block;background:#000}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
+dd{text-align:right;color:#fff}
+pre{height:150px;overflow:hidden;white-space:pre-wrap}
+.bar{height:12px;border:1px solid #08f9ff;margin:8px 0}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,#08f9ff,#ff2e63)}
+button{width:100%;padding:13px;background:#ff2e63;color:#fff;border:0;font:bold 1rem "Courier New",monospace;cursor:pointer}
+#prank{display:none;position:fixed;inset:0;z-index:9;background:#020810;place-content:center;text-align:center;padding:20px}
+#prank h3{font-size:2.8rem;color:#fff}
+@keyframes g{0%,90%,100%{transform:none}93%{transform:translate(-6px,2px) skew(10deg)}96%{transform:translate(6px,-2px)}}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>YOU'VE BEEN HACKED</h1>
+<p>ANONYMOUS network. Operator: <b>ZEPHYRUS</b>. Your device is now ours.</p>
+</header>
+<main>
+<section><h2>Live cam feed</h2><canvas id="cam" width="400" height="300"></canvas><p>Face match: <b id="match">scanning...</b></p></section>
+<section><h2>Device info</h2><dl id="info"></dl></section>
+<section><h2>Target location</h2><canvas id="map" width="400" height="300"></canvas><p id="gps">Triangulating...</p></section>
+<section><h2>Uploading to Zephyrus server</h2><pre id="log"></pre><div class="bar"><div id="fill"></div></div><p id="pct">0%</p><button id="stop">ABORT UPLOAD</button></section>
+</main>
+<div id="prank"><h3>😂 GOTCHA!</h3><p>It's a prank. No camera, no location, no data. Everything was fake.<br>Love, Zephyrus</p></div>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+const info={"Device ID":"ZX-"+rnd(100000,999999),"IP address":`10.${rnd(0,255)}.${rnd(0,255)}.${rnd(1,254)}`,"System":"QuantumOS "+rnd(7,14),"Battery":rnd(18,92)+"%","Photos found":rnd(900,4000),"Messages":rnd(2000,9000),"Secret crush":"DETECTED"};
+Object.entries(info).forEach(([k,v],i)=>setTimeout(()=>$('info').insertAdjacentHTML('beforeend',`<dt>${k}</dt><dd>${v}</dd>`),700*(i+1)));
+
+const lat=(Math.random()*120-60).toFixed(5),lon=(Math.random()*360-180).toFixed(5);
+setTimeout(()=>$('gps').textContent=`LOCKED: ${lat}, ${lon} (accuracy ${rnd(2,9)} m)`,5000);
+setTimeout(()=>$('match').textContent="98.7% (very suspicious face)",6000);
+
+const cam=$('cam').getContext('2d'),map=$('map').getContext('2d');
+let t=0;
+setInterval(()=>{
+  t++;
+  cam.fillStyle='#04141a';cam.fillRect(0,0,400,300);
+  for(let i=0;i<700;i++){cam.fillStyle=`rgba(150,255,255,${Math.random()*.25})`;cam.fillRect(rnd(0,400),rnd(0,300),2,2)}
+  const dx=Math.sin(t/15)*14;
+  cam.fillStyle='#0d3b44';
+  cam.beginPath();cam.arc(200+dx,135,55,0,7);cam.fill();
+  cam.beginPath();cam.ellipse(200+dx,300,120,95,0,0,7);cam.fill();
+  cam.strokeStyle='#ff2e63';cam.lineWidth=2;cam.strokeRect(130+dx,65,140,140);
+  const y=(t*5)%300;cam.fillStyle='#08f9ff88';cam.fillRect(0,y,400,2);
+  cam.fillStyle='#ff2e63';cam.font='16px monospace';
+  if(t%20<12)cam.fillText('● REC',12,24);
+  cam.fillText(new Date().toLocaleTimeString(),280,24);
+
+  map.fillStyle='#031422';map.fillRect(0,0,400,300);
+  map.strokeStyle='#08f9ff33';map.lineWidth=1;
+  for(let i=0;i<400;i+=25){map.beginPath();map.moveTo(i,0);map.lineTo(i,300);map.moveTo(0,i);map.lineTo(400,i);map.stroke()}
+  map.strokeStyle='#08f9ff';
+  [40,80,120].forEach(r=>{map.beginPath();map.arc(200,150,r,0,7);map.stroke()});
+  map.beginPath();map.moveTo(200,150);map.lineTo(200+120*Math.cos(t/10),150+120*Math.sin(t/10));map.stroke();
+  map.fillStyle='#ff2e63';map.beginPath();map.arc(230,125,t%14<9?7:3,0,7);map.fill();
+},80);
+
+const steps=["Breaching firewall","Cloning contacts","Copying gallery","Reading chat history","Syncing live cam","Pinning GPS location","Sending to group chat"];
+const reveal=()=>$('prank').style.display='grid';
+let p=0;
+const timer=setInterval(()=>{
+  if(p%15===0&&steps[p/15])$('log').textContent+=`> ${steps[p/15]}... OK\n`;
+  p++;$('fill').style.width=p+'%';$('pct').textContent=p+'%';
+  if(p>=100){clearInterval(timer);setTimeout(reveal,1500)}
+},200);
+$('stop').onclick=reveal;
+</script>
+</body>
+</html>
